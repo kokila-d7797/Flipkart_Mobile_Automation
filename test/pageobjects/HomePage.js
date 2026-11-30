@@ -1,4 +1,4 @@
-const { browser, $ } = require('@wdio/globals');
+const { browser, $, $$ } = require('@wdio/globals');
 const { HOME_TEST_DATA } =require('../testData/homeTestData');
 class HomePage {
 
@@ -23,8 +23,9 @@ class HomePage {
         return $('//android.widget.FrameLayout[@resource-id="com.flipkart.android:id/bottom_bar_container_fixed_height"]/android.widget.FrameLayout[@resource-id="com.flipkart.android:id/main_content"]/android.widget.FrameLayout/android.view.ViewGroup/android.view.ViewGroup[1]/android.view.ViewGroup/android.view.ViewGroup/android.view.ViewGroup/android.view.ViewGroup/android.view.ViewGroup[3]/android.view.ViewGroup/android.view.ViewGroup[2]');
     }
 
-    get homeTab() {
-        return $('//*[@resource-id="com.flipkart.android:id/bottom_bar_container_fixed_height"]//*[@content-desc="Home"]');
+    async findHomeTab() {
+        const homeTabs = await $$('~Home');
+        return homeTabs[homeTabs.length - 1] || null;
     }
 
     // Common validation method
@@ -65,17 +66,25 @@ class HomePage {
     }
 
     async verifyHomeTabDisplayed() {
-        return await this.isElementDisplayed(this.homeTab);
+        const homeTab = await this.findHomeTab();
+        if (!homeTab) {
+            throw new Error('Home tab was not found');
+        }
+
+        return await this.isElementDisplayed(homeTab);
     }
 
     async navigateToHome() {
         const maxBackAttempts = HOME_TEST_DATA.navigation.maxBackAttempts;
 
         for (let attempt = 0; attempt <= maxBackAttempts; attempt++) {
-            const homeTabDisplayed = await this.homeTab.isDisplayed();
+            const homeTab = await this.findHomeTab();
+            const homeTabDisplayed = homeTab
+                ? await homeTab.isDisplayed()
+                : false;
 
             if (homeTabDisplayed) {
-                await this.homeTab.click();
+                await homeTab.click();
                 await this.searchBox.waitForDisplayed({
                     timeout: HOME_TEST_DATA.timeouts.long,
                     timeoutMsg: 'Home search control was not displayed after selecting Home'

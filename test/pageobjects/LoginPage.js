@@ -365,7 +365,7 @@ async waitForOtpScreen() {
     console.log('OTP screen loaded');
 }
 
-async ensureLoggedIn() {
+async ensureLoggedIn(navigateToHome = true) {
 
     console.log('[Login] Launching Flipkart application');
     await browser.activateApp(
@@ -373,7 +373,9 @@ async ensureLoggedIn() {
     );
 
     console.log('[Login] Ensuring Home screen is displayed before opening Account');
+    if (navigateToHome) {
     await HomePage.navigateToHome();
+    }
 
     console.log('[Login] Opening Account tab');
     const account = await this.waitForVisibleElement(
@@ -420,12 +422,15 @@ async ensureLoggedIn() {
     console.log(
         '[Login] User already logged in. Navigating to Home page'
     );
+    if (navigateToHome) {
 
     await HomePage.navigateToHome();
 
     console.log(
         '[Login] Home page loaded successfully'
     );
+}
+
 
     return true;
 }
@@ -699,6 +704,5 @@ async verifyLoginSucceeded() {
 
     expect(await account.isDisplayed()).toBe(true);
 }
-
 }
-module.exports = LoginPage;
+module.exports = new LoginPage();
