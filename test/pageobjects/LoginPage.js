@@ -8,8 +8,6 @@ class LoginPage {
     constructor() {
         this.accountTabLocators = [
             '~Account',
-            'android=new UiSelector().description("Account")',
-            '//*[@content-desc="Account"]'
         ];
         this.homeTabLocators = [
             '~Home',
@@ -366,12 +364,7 @@ async waitForOtpScreen() {
 }
 
 async ensureLoggedIn(navigateToHome = true) {
-
-    console.log('[Login] Launching Flipkart application');
-    await browser.activateApp(
-        LOGIN_DATA.appPackage
-    );
-
+    await browser.activateApp(LOGIN_DATA.appPackage);
     console.log('[Login] Ensuring Home screen is displayed before opening Account');
     if (navigateToHome) {
     await HomePage.navigateToHome();
@@ -529,29 +522,33 @@ async getVisibleDashboardIndicators() {
 }
 
 async waitForVisibleElement(locators, timeout, timeoutMsg) {
-    let visibleElement;
+    let foundElement = null;
 
     await browser.waitUntil(
         async () => {
             for (const locator of locators) {
-                const elements = await $$(locator);
-                for (const element of elements) {
+                try {
+                    const element = await $(locator);
+
                     if (await element.isDisplayed().catch(() => false)) {
-                        visibleElement = element;
+                        foundElement = element;
                         return true;
                     }
+                } catch (error) {
+                    // continue checking next locator
                 }
             }
+
             return false;
         },
         {
             timeout,
-            interval: 500,
+            interval: 1000,
             timeoutMsg
         }
     );
 
-    return visibleElement;
+    return foundElement;
 }
 
 async getAccountScreenLabels() {

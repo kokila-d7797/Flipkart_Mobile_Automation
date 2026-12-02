@@ -5,8 +5,7 @@ const LOGIN_DATA = {
         'com.flipkart.android',
 
     mobileNumber:
-        process.env.FLIPKART_MOBILE_NUMBER ||
-        '9789808624',
+        process.env.FLIPKART_MOBILE_NUMBER || '',
 
 
     mobileNumberLength: 10,
